@@ -1,0 +1,15 @@
+.venv/
+venv/
+*.task
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+data/
+*.wav
+*.mp4
+*.avi
+config/settings.json
+*firebase*.json
+*serviceAccount*.json

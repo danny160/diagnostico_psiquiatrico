@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Apoyo al Diagnóstico Psiquiátrico Multimodal</title>
+  <link rel="stylesheet" href="/static/css/styles.css?v=2.2.0">
+  <!-- Chart.js for Longitudinal Evolution and Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- ==============================================================================
+       1. LOGIN SCREEN (Exact match of LoginWindow)
+       ============================================================================== -->
+  <div id="LoginScreen">
+    <div style="position: absolute; top: 16px; right: 20px;">
+      <button id="btnLoginThemeToggle" class="btn-secondary" style="border-radius: 20px; font-size: 11px;">🌙 Tema Oscuro</button>
+    </div>
+    <div class="login-box">
+      <div style="text-align: center; margin-bottom: 14px;">
+        <div style="font-size: 40px; margin-bottom: 4px;">🧠</div>
+        <div style="font-size: 11px; font-weight: 700; color: var(--text-sec); letter-spacing: 1px; text-transform: uppercase;">
+          CENTRO DE SALUD MENTAL Y NEUROCIENCIAS
+        </div>
+        <div style="font-size: 17px; font-weight: 700; color: var(--text-main); margin-top: 2px;">
+          Asistente Clínico Multimodal
+        </div>
+        <div style="font-size: 12px; color: var(--text-sec); margin-top: 2px;">
+          Autenticación del Profesional en Psiquiatría
+        </div>
+      </div>
+
+      <div style="height: 2px; background-color: var(--border); margin: 12px 0 18px 0;"></div>
+
+      <form id="formLogin" onsubmit="event.preventDefault(); handleLogin();">
+        <div style="margin-bottom: 14px;">
+          <label class="form-label">Correo Institucional o Documento de Identidad:</label>
+          <input type="text" id="loginIdentifier" placeholder="ej. correo@psiquiatria.com o número de documento" required autocomplete="username">
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label class="form-label">Contraseña de Acceso:</label>
+          <input type="password" id="loginPassword" placeholder="Ingrese su contraseña" required autocomplete="current-password">
+        </div>
+
+        <div id="loginFeedback" style="color: #e11d48; font-size: 12px; font-weight: 600; text-align: center; min-height: 20px; margin-bottom: 12px;"></div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; height: 42px; justify-content: center; font-size: 14px;">
+          Ingresar al Sistema
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==============================================================================
+       2. TOP HEADER BAR
+       ============================================================================== -->
+  <header id="TopHeaderBar">
+    <div class="brand-label">
+      🧠 <b>SISTEMA DE ASISTENCIA CLÍNICA PSIQUIÁTRICA</b>
+      <span>| Módulo de Evaluación Multimodal</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div id="topUserBadge" class="user-badge">
+        🩺 <span id="topUserName">Cargando...</span> • <span id="topUserRole">Psiquiatra</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==============================================================================
+       3. MAIN BODY (Sidebar + Content Panes)
+       ============================================================================== -->
+  <div id="MainBody">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="SidebarFrame">
+      <div class="sidebar-title">NAVEGACIÓN</div>
+
+      <button id="navDashboard" class="nav-button active" onclick="switchView('dashboard')">
+        📊 Panel Clínico
+      </button>
+
+      <button id="navPsychiatrists" class="nav-button" onclick="switchView('psychiatrists')" style="display: none;">
+        👨‍⚕️ Psiquiatras
+      </button>
+
+      <button id="navPatients" class="nav-button" onclick="switchView('patients')">
+        👥 Pacientes
+      </button>
+
+      <button id="navSession" class="nav-button" onclick="switchView('session')">
+        🎥 Nueva Sesión
+      </button>
+
+      <button id="navReport" class="nav-button" onclick="switchView('report')">
+        📋 Reporte Clínico
+      </button>
+
+      <button id="navMedia" class="nav-button" onclick="switchView('media')">
+        🎬 Multimedia
+      </button>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-title">SISTEMA & CUENTA</div>
+
+      <button id="btnThemeToggle" class="nav-button" onclick="toggleTheme()">
+        🌙 Tema Oscuro
+      </button>
+
+      <button id="btnProfile" class="nav-button" onclick="openProfileModal()">
+        👤 Mi Perfil
+      </button>
+
+      <button class="nav-button" onclick="handleLogout()" style="color: #ef4444;">
+        🚪 Cerrar Sesión
+      </button>
+
+      <div class="sidebar-footer">
+        v1.0 • Asistente Clínico Multimodal
+      </div>
+    </aside>
+
+    <!-- VIEWS CONTAINER -->
+    <main id="ContentStack">
+
+      <!-- ========================================================================
+           VIEW 1: DASHBOARD (Panel Clínico)
+           ======================================================================== -->
+      <section id="viewDashboard" class="view-pane active">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div>
+            <h1 id="dashTitle" class="header-label">Panel Clínico de Soporte al Diagnóstico</h1>
+            <p id="dashSubtitle" class="subheader-label">Cargando información del profesional...</p>
+          </div>
+        </div>
+
+        <!-- Quick Action Bar -->
+        <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+          <button class="btn-success" onclick="switchView('session')">
+            ➕ Nueva Consulta y Grabación
+          </button>
+          <button class="btn-primary" onclick="switchView('patients')">
+            👥 Directorio de Pacientes
+          </button>
+          <button id="btnDashPsychiatrists" class="btn-secondary" onclick="switchView('psychiatrists')" style="display: none;">
+            👨‍⚕️ Personal Psiquiátrico
+          </button>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card blue">
+            <span class="kpi-title">👥 Pacientes</span>
+            <span id="kpiPatients" class="kpi-value">0</span>
+            <span class="kpi-sub">En seguimiento clínico</span>
+          </div>
+
+          <div class="kpi-card lavender">
+            <span class="kpi-title">🎥 Sesiones Clínicas</span>
+            <span id="kpiSessions" class="kpi-value">0</span>
+            <span class="kpi-sub">Registros multimodales</span>
+          </div>
+
+          <div class="kpi-card rose">
+            <span class="kpi-title">⚠️ Alertas Altas</span>
+            <span id="kpiAlerts" class="kpi-value">0</span>
+            <span class="kpi-sub">Requieren atención inmediata</span>
+          </div>
+
+          <div id="cardDashPsychiatrists" class="kpi-card sage" style="display: none;">
+            <span class="kpi-title">👨‍⚕️ Psiquiatras Registrados</span>
+            <span id="kpiPsychiatrists" class="kpi-value">0</span>
+            <span class="kpi-sub">Equipo clínico activo</span>
+          </div>
+        </div>
+
+        <!-- Recent Sessions Table -->
+        <div style="margin-top: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h2 class="subheader-label" style="font-weight: 700;">Historial de Sesiones Clínicas Recientes</h2>
+            <span style="color: #64748b; font-size: 11px; font-style: italic;">(Haga clic en una fila para ver el Reporte Médico)</span>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha y Hora</th>
+                  <th>ID / Documento</th>
+                  <th>Paciente</th>
+                  <th>Psiquiatra Responsable</th>
+                  <th>Duración</th>
+                  <th>Diagnóstico Sugerido</th>
+                </tr>
+              </thead>
+              <tbody id="tblRecentSessions">
+                <tr><td colspan="6" style="text-align:center; padding: 20px;">Cargando sesiones...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           VIEW 2: PSYCHIATRISTS (SuperAdmin Only)
+           ======================================================================== -->
+      <section id="viewPsychiatrists" class="view-pane">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <div>
+            <h1 class="header-label">Directorio de Psiquiatras Institucionales</h1>
+            <p class="subheader-label">Gestión administrativa de profesionales médicos del centro clínico</p>
+          </div>
+          <button class="btn-success" onclick="openPsychiatristModal()">
+            ➕ Registrar Nuevo Psiquiatra
+          </button>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+          <input type="text" id="searchPsychiatrists" placeholder="🔍 Buscar por nombre, documento o especialidad..." oninput="filterPsychiatristsTable()">
+          <button class="btn-secondary" onclick="loadPsychiatrists()">🔄 Actualizar</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre Completo</th>
+                <th>Documento</th>
+                <th>Especialidad</th>
+                <th>Pacientes a Cargo</th>
+                <th>Correo Electrónico</th>
+                <th>Teléfono</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tblPsychiatrists">
+              <tr><td colspan="8" style="text-align:center; padding: 20px;">Cargando psiquiatras...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           VIEW 3: PATIENTS (Directorio de Pacientes)
+           ======================================================================== -->
+      <section id="viewPatients" class="view-pane">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <div>
+            <h1 class="header-label">Directorio de Pacientes</h1>
+            <p class="subheader-label">Expedientes clínicos y registro demográfico integral de pacientes</p>
+          </div>
+          <button class="btn-success" onclick="openPatientModal()">
+            ➕ Registrar Paciente
+          </button>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+          <input type="text" id="searchPatients" placeholder="🔍 Buscar por nombre, cédula o documento..." oninput="filterPatientsTable()" style="flex: 2;">
+          <select id="filterPsiPatients" onchange="filterPatientsTable()" style="flex: 1; display: none;">
+            <option value="">Todos los Psiquiatras</option>
+          </select>
+          <button class="btn-secondary" onclick="loadPatients()">🔄 Actualizar</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Documento</th>
+                <th>Nombre Completo</th>
+                <th>Edad / Sexo</th>
+                <th>Contacto</th>
+                <th>Psiquiatra Asignado</th>
+                <th>Total Sesiones</th>
+                <th>Última Sesión</th>
+                <th>Último Diagnóstico</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tblPatients">
+              <tr><td colspan="10" style="text-align:center; padding: 20px;">Cargando directorio de pacientes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           VIEW 4: NEW SESSION (Nueva Sesión y Consulta)
+           ======================================================================== -->
+      <section id="viewSession" class="view-pane">
+        <div style="display: flex; gap: 20px; flex: 1; min-height: 0;">
+
+          <!-- LEFT COLUMN: Patient Info & Consultation Parameters -->
+          <div class="card-frame" style="width: 360px; min-width: 340px; display: flex; flex-direction: column; gap: 10px;">
+            <h2 class="header-label" style="font-size: 15px;">Paciente de la Consulta</h2>
+
+            <!-- Patient Selector Row -->
+            <div style="display: flex; gap: 6px;">
+              <select id="sessionPatientSelect" onchange="onSessionPatientChanged()" style="flex: 1;">
+                <option value="">-- Seleccionar Paciente --</option>
+              </select>
+              <button class="btn-secondary" onclick="openPatientModal()" title="Registrar Nuevo Paciente" style="padding: 5px 10px;">➕</button>
+              <button class="btn-secondary" onclick="editSelectedSessionPatient()" title="Completar / Modificar Ficha Clínica" style="padding: 5px 10px;">✏️</button>
+            </div>
+
+            <!-- Patient Details Box -->
+            <div id="sessionPatientDetails" style="background-color: var(--surface-sec); border: 1px solid var(--border); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 5px; font-size: 12px;">
+              <div id="sdetName"><b>Nombre:</b> -</div>
+              <div id="sdetDoc"><b>Documento:</b> -</div>
+              <div id="sdetAgeGender"><b>Edad / Sexo:</b> -</div>
+              <div id="sdetContact"><b>Contacto:</b> -</div>
+              <div id="sdetEmergency"><b>Emergencia:</b> -</div>
+              <div id="sdetDoctor"><b>Psiquiatra:</b> -</div>
+            </div>
+
+            <!-- Consultation Fields -->
+            <div>
+              <label class="form-label">Tipo de Consulta:</label>
+              <select id="sessionConsultationType">
+                <option value="Primera vez">Primera vez</option>
+                <option value="Seguimiento">Seguimiento</option>
+                <option value="Urgencias">Urgencias</option>
+                <option value="Control Periódico">Control Periódico</option>
+                <option value="Evaluación Multimodal">Evaluación Multimodal</option>
+              </select>
+            </div>
+
+            <div style="flex: 1; display: flex; flex-direction: column;">
+              <label class="form-label">Motivo de Consulta y Observaciones:</label>
+              <textarea id="sessionNotes" placeholder="Describa el motivo de consulta o síntomas observados..." style="flex: 1; resize: none; min-height: 80px;"></textarea>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Camera, Device Selectors & Controls -->
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 12px;">
+
+            <!-- Devices Header Bar -->
+            <div class="card-frame" style="padding: 10px 14px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-size: 13px; font-weight: 700;">🎥 Dispositivos de Grabación & Controladores</span>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span id="hwStatusBadge" style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background-color: var(--surface-sec); color: var(--sage); border: 1px solid var(--sage);">
+                    🟢 Dispositivos Listos
+                  </span>
+                  <button class="btn-secondary" onclick="refreshHardwareDevices()" title="Volver a detectar dispositivos" style="padding: 4px 8px;">🔄</button>
+                  <button class="btn-secondary" onclick="testHardwareDevices()" style="padding: 4px 10px; font-size: 11px;">🧪 Probar Controladores</button>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 14px;">
+                <div style="flex: 1; display: flex; align-items: center; gap: 6px;">
+                  <span style="font-weight: 600; font-size: 12px; white-space: nowrap;">📷 Cámara:</span>
+                  <select id="cmbCameras" onchange="startCameraPreview()"></select>
+                </div>
+                <div style="flex: 1; display: flex; align-items: center; gap: 6px;">
+                  <span style="font-weight: 600; font-size: 12px; white-space: nowrap;">🎙️ Micrófono:</span>
+                  <select id="cmbMicrophones" onchange="startAudioVU()"></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Video Preview Box -->
+            <div class="video-preview-box" style="flex: 1;">
+              <div id="faceTrackingBadge" class="face-tracking-pill" style="display: none;">
+                Expresión: Calibrando Rostro...
+              </div>
+              <video id="webcamVideo" autoplay playsinline muted></video>
+              <div id="cameraPlaceholder" style="color: var(--text-sec); text-align: center; padding: 20px;">
+                Cámara Inactiva<br>
+                <span style="font-size: 12px;">Presione 'Iniciar Grabación y Captura' para comenzar la sesión.</span>
+              </div>
+            </div>
+
+            <!-- Controls & Progress Card -->
+            <div class="card-frame" style="padding: 12px 16px;">
+              <!-- VU Meter -->
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <span style="font-size: 12px; font-weight: 600; color: var(--text-sec); white-space: nowrap;">Nivel del Micrófono:</span>
+                <div class="vu-meter-bar" style="flex: 1;">
+                  <div id="vuMeterFill" class="vu-meter-fill"></div>
+                </div>
+              </div>
+
+              <!-- Action Bar -->
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <button id="btnToggleSession" class="btn-danger" onclick="toggleSessionRecording()" style="padding: 9px 24px; font-size: 14px;">
+                  🔴 Iniciar Grabación y Captura
+                </button>
+
+                <div style="text-align: right;">
+                  <div id="sessionTimer" style="font-size: 24px; font-weight: 700; color: var(--text-main); font-family: monospace;">00:00</div>
+                  <div id="sessionStatus" style="font-size: 11px; color: var(--text-sec); font-style: italic;">Listo para iniciar grabación</div>
+                </div>
+              </div>
+
+              <!-- Processing Progress Bar (Shown during AI pipeline) -->
+              <div id="sessionProgressArea" style="display: none; margin-top: 12px;">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px;">
+                  <span id="sessionProgressStatus">Iniciando procesamiento de sesión multimodal...</span>
+                  <span id="sessionProgressPercent">0%</span>
+                </div>
+                <div class="progress-container">
+                  <div id="sessionProgressBar" class="progress-bar-fill"></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           VIEW 5: CLINICAL REPORT (Reporte Clínico Multimodal)
+           ======================================================================== -->
+      <section id="viewReport" class="view-pane">
+        <!-- Header minimal -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div>
+            <h1 class="header-label">Reporte Multimodal de Diagnóstico Psiquiátrico</h1>
+            <p id="reportBreadcrumb" class="subheader-label">Sesión Activa: <i>Sin datos de sesión cargados</i></p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button id="btnReanalyzeSession" class="btn-secondary" onclick="reanalyzeCurrentSession()" title="Recalcular NLP multimodal y matriz diagnóstica de 10 dimensiones">
+              🔄 Reanalizar Sesión
+            </button>
+            <button class="btn-primary" onclick="openEvolutionForCurrentReport()">
+              📈 Ver Evolución del Paciente
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Tabs Navigation -->
+        <div class="tab-headers">
+          <button class="tab-btn active" onclick="switchReportTab('summary')">📊 Resumen General</button>
+          <button class="tab-btn" onclick="switchReportTab('facial')">👁️ Análisis Facial (Gestos)</button>
+          <button class="tab-btn" onclick="switchReportTab('voice')">🎙️ Análisis de Voz (Acústica)</button>
+          <button class="tab-btn" onclick="switchReportTab('nlp')">📝 Lenguaje (NLP)</button>
+          <button class="tab-btn" onclick="switchReportTab('multimedia')">🎥 Registro Audiovisual & Reproductor</button>
+        </div>
+
+        <!-- TAB 1: Resumen General -->
+        <div id="tabReportSummary" class="tab-content active">
+          <!-- Critical Safety Alert Banner Container -->
+          <div id="repCriticalAlerts" style="margin-bottom: 14px; display: none;"></div>
+
+          <div class="kpi-grid" style="margin-top: 0; margin-bottom: 16px;">
+            <div class="kpi-card" style="border-top: 3px solid #ef4444;">
+              <span class="kpi-title">Trastorno Depresivo (Prob.)</span>
+              <span id="repDepProb" class="kpi-value">--%</span>
+              <span id="repDepAlert" style="background-color: #334155; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; width: fit-content;">Sin Datos</span>
+            </div>
+
+            <div class="kpi-card" style="border-top: 3px solid #6366f1;">
+              <span class="kpi-title">Ansiedad Estado (Prob.)</span>
+              <span id="repAnxProb" class="kpi-value">--%</span>
+              <span id="repAnxAlert" style="background-color: #334155; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; width: fit-content;">Sin Datos</span>
+            </div>
+
+            <div class="kpi-card" style="border-top: 3px solid #8C7AB3;">
+              <span class="kpi-title">Índice de Afecto Plano</span>
+              <span id="repFlatProb" class="kpi-value">--%</span>
+              <span id="repFlatAlert" style="background-color: #334155; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; width: fit-content;">Sin Datos</span>
+            </div>
+          </div>
+
+          <!-- Matriz de Evaluación Multimodal de Trastornos y Dimensiones Clínicas (10 Dimensiones) -->
+          <div class="card-frame" style="margin-bottom: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <h3 class="subheader-label" style="font-weight: 700; margin-bottom: 2px;">
+                  🧭 Matriz de Evaluación Multimodal (10 Dimensiones Clínicas)
+                </h3>
+                <p style="color: var(--text-sec); font-size: 12px; margin: 0;">
+                  Cuantificación multimodal: semántica verbal (Whisper + NLP), prosodia acústica (Librosa) y mímica facial (MediaPipe).
+                </p>
+              </div>
+              <span id="repGlobalSeverityBadge" style="font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 6px; background: rgba(59, 130, 246, 0.12); color: #3b82f6;">
+                Nivel Global: Evaluando
+              </span>
+            </div>
+
+            <div id="repDimensionsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px;">
+              <!-- Tarjetas de las 10 dimensiones inyectadas por app.js -->
+            </div>
+          </div>
+
+          <div class="card-frame">
+            <h3 class="subheader-label" style="font-weight: 700; margin-bottom: 10px;">Conclusiones Clínicas Multimodales de la Sesión:</h3>
+            <div id="repConclusionContent" style="color: var(--text-sec); font-style: italic; line-height: 1.6;">
+              No hay sesión activa cargada.<br><br>
+              Por favor, vaya a la pestaña <b>'Nueva Sesión'</b> e inicie una grabación para capturar y analizar la sesión en tiempo real, o seleccione una sesión histórica en el <b>'Panel Clínico'</b>.
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Análisis Facial -->
+        <div id="tabReportFacial" class="tab-content">
+          <div class="card-frame">
+            <h3 class="subheader-label" style="font-weight: 700; margin-bottom: 4px;">Distribución de Expresiones y Actividad Facial</h3>
+            <p style="color: var(--text-sec); font-style: italic; font-size: 12px; margin-bottom: 14px;">
+              El modelo calcula la proporción real de gestos analizados con MediaPipe Face Mesh.
+            </p>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Expresión Evaluada</th>
+                    <th>Presencia en Sesión</th>
+                    <th>Interpretación Clínica</th>
+                  </tr>
+                </thead>
+                <tbody id="tblReportFacial">
+                  <tr>
+                    <td><b>Neutral (Afecto Plano)</b></td>
+                    <td id="repFacNeutral">--%</td>
+                    <td>Falta de responsividad emocional visible (apatía/anhedonia)</td>
+                  </tr>
+                  <tr>
+                    <td><b>Tristeza / Abatimiento</b></td>
+                    <td id="repFacSad">--%</td>
+                    <td>Indicador de disforia interna o melancolía</td>
+                  </tr>
+                  <tr>
+                    <td><b>Ansiedad / Tensión</b></td>
+                    <td id="repFacAnxious">--%</td>
+                    <td>Microexpresiones de ceño fruncido y tensión facial</td>
+                  </tr>
+                  <tr>
+                    <td><b>Felicidad / Sonrisa</b></td>
+                    <td id="repFacHappy">--%</td>
+                    <td>Expresividad positiva y apertura labial</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Análisis de Voz -->
+        <div id="tabReportVoice" class="tab-content">
+          <div class="card-frame">
+            <h3 class="subheader-label" style="font-weight: 700; margin-bottom: 14px;">Indicadores Acústicos Medidos en la Pista de Audio</h3>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Característica Vocal</th>
+                    <th>Valor Real Medido</th>
+                    <th>Rango Clínico de Control</th>
+                    <th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="tblReportVoice">
+                  <tr>
+                    <td><b>Tono Fundamental Promedio (F0)</b></td>
+                    <td id="repVoiceF0">-- Hz</td>
+                    <td>110 - 240 Hz</td>
+                    <td id="repVoiceF0Status">Sin datos</td>
+                  </tr>
+                  <tr>
+                    <td><b>Jitter (Inestabilidad Frecuencia)</b></td>
+                    <td id="repVoiceJitter">--%</td>
+                    <td>&lt; 1.04%</td>
+                    <td id="repVoiceJitterStatus">Sin datos</td>
+                  </tr>
+                  <tr>
+                    <td><b>Velocidad de Habla</b></td>
+                    <td id="repVoiceRate">-- palabras/min</td>
+                    <td>125 - 165 palabras/min</td>
+                    <td id="repVoiceRateStatus">Sin datos</td>
+                  </tr>
+                  <tr>
+                    <td><b>Duración Media de Pausas</b></td>
+                    <td id="repVoicePause">-- s</td>
+                    <td>0.5 - 1.2 segundos</td>
+                    <td id="repVoicePauseStatus">Sin datos</td>
+                  </tr>
+                  <tr>
+                    <td><b>Shimmer (Variabilidad Amplitud)</b></td>
+                    <td id="repVoiceShimmer">-- dB</td>
+                    <td>&lt; 2.50 dB</td>
+                    <td id="repVoiceShimmerStatus">Sin datos</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Lenguaje (NLP) -->
+        <div id="tabReportNLP" class="tab-content">
+          <div class="card-frame">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <div>
+                <h3 class="subheader-label" style="font-weight: 700; margin-bottom: 2px;">Diarización de Diálogo Clínico y Marcadores Semánticos</h3>
+                <p style="color: var(--text-sec); font-style: italic; font-size: 11px;">
+                  Separación automática de locutores: Psiquiatra (👨‍⚕️) y Paciente (👤). El análisis acústico y semántico se focaliza exclusivamente en la voz y respuestas del paciente.
+                </p>
+              </div>
+              <button id="btnSwapRoles" class="btn-secondary" onclick="swapDialogueRoles()" disabled>
+                🔄 Invertir Roles (Psiquiatra ↔ Paciente)
+              </button>
+            </div>
+
+            <!-- Diarized Dialogue Transcript Container -->
+            <div id="repTranscriptContainer" style="max-height: 480px; overflow-y: auto; padding: 12px; background-color: var(--surface-sec); border: 1px solid var(--border); border-radius: 8px;">
+              <div style="color: var(--text-sec); font-style: italic; padding: 15px;">
+                No hay transcripción disponible. Inicie una grabación para procesar la voz del paciente en tiempo real con Whisper.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: Registro Audiovisual & Reproductor -->
+        <div id="tabReportMultimedia" class="tab-content">
+          <div class="card-frame">
+            <h3 class="subheader-label" style="font-weight: 700; margin-bottom: 14px;">Reproductor Multimedia de la Consulta</h3>
+
+            <div style="display: flex; gap: 20px; align-items: flex-start;">
+              <div style="flex: 2; display: flex; flex-direction: column; gap: 12px;">
+                <video id="mediaPlayerVideo" controls style="width: 100%; border-radius: 8px; background-color: #000; max-height: 380px; display: none;"></video>
+                <audio id="mediaPlayerAudio" controls style="width: 100%; display: none;"></audio>
+                <div id="mediaPlayerNotice" style="color: var(--text-sec); font-style: italic; padding: 30px; text-align: center; border: 1px dashed var(--border); border-radius: 8px;">
+                  No hay archivos multimedia cargados para esta sesión.
+                </div>
+              </div>
+
+              <div style="flex: 1; background-color: var(--surface-sec); border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+                <span style="font-weight: 700; font-size: 13px;">Archivos de la Sesión:</span>
+                <div id="mediaFilesInfo" style="font-size: 12px; color: var(--text-sec);">
+                  Ningún archivo activo.
+                </div>
+                <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 6px;">
+                  <button id="btnDownloadAudio" class="btn-secondary" onclick="downloadCurrentSessionAudio()" style="display: none;">
+                    ⬇️ Descargar Audio WAV
+                  </button>
+                  <button id="btnDownloadVideo" class="btn-secondary" onclick="downloadCurrentSessionVideo()" style="display: none;">
+                    ⬇️ Descargar Video MP4
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================================
+           VIEW 6: MULTIMEDIA HUB (Centro Multimedia)
+           ======================================================================== -->
+      <section id="viewMedia" class="view-pane">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <div>
+            <h1 class="header-label">Centro de Archivos Multimedia</h1>
+            <p class="subheader-label">Explorador de grabaciones de audio y video clínico por paciente</p>
+          </div>
+          <button class="btn-secondary" onclick="loadMultimediaSessions()">🔄 Actualizar</button>
+        </div>
+
+        <div class="card-frame">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha y Hora</th>
+                  <th>Paciente</th>
+                  <th>Documento</th>
+                  <th>Duración</th>
+                  <th>Audio</th>
+                  <th>Video</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="tblMediaHub">
+                <tr><td colspan="7" style="text-align:center; padding: 20px;">Cargando registros multimedia...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==============================================================================
+       4. MODALS (Patient 13-field, Psychiatrist, Evolution, Assign, Profile)
+       ============================================================================== -->
+
+  <!-- MODAL: PATIENT 13-FIELD CLINICAL FORM (PatientDialog) -->
+  <div id="modalPatient" class="modal-overlay">
+    <div class="modal-container" style="max-width: 780px;">
+      <h2 id="modalPatientTitle" class="header-label" style="font-size: 17px; margin-bottom: 4px;">Ficha Clínica: Registro Inicial de Paciente</h2>
+      <p class="subheader-label" style="margin-bottom: 16px;">Complete la información personal y los parámetros de consulta médica.</p>
+
+      <form id="formPatient" onsubmit="event.preventDefault(); savePatientForm();">
+        <input type="hidden" id="pFormId">
+
+        <!-- SECTION 1: Personal Data -->
+        <h3 style="color: var(--sage); font-size: 14px; font-weight: 700; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px;">
+          1. Datos Personales y Demográficos
+        </h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label class="form-label">Documento de Identidad (*):</label>
+            <input type="text" id="pFormDoc" placeholder="Ej: 1020304050" required>
+          </div>
+          <div>
+            <label class="form-label">Nombre Completo (*):</label>
+            <input type="text" id="pFormName" placeholder="Nombres y apellidos completos" required>
+          </div>
+
+          <div>
+            <label class="form-label">Edad (*):</label>
+            <input type="number" id="pFormAge" min="1" max="120" value="25" required>
+          </div>
+          <div>
+            <label class="form-label">Sexo (*):</label>
+            <select id="pFormGender">
+              <option value="Femenino">Femenino</option>
+              <option value="Masculino">Masculino</option>
+              <option value="No binario">No binario</option>
+              <option value="Otro">Otro</option>
+              <option value="Prefiere no responder">Prefiere no responder</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label">Fecha de Nacimiento:</label>
+            <input type="date" id="pFormBirth">
+          </div>
+          <div>
+            <label class="form-label">Estado Civil:</label>
+            <select id="pFormMarital">
+              <option value="Soltero/a">Soltero/a</option>
+              <option value="Casado/a">Casado/a</option>
+              <option value="Unión Libre">Unión Libre</option>
+              <option value="Divorciado/a">Divorciado/a</option>
+              <option value="Viudo/a">Viudo/a</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label">Ocupación:</label>
+            <input type="text" id="pFormOccupation" placeholder="Ej: Ingeniero, Docente, Estudiante...">
+          </div>
+          <div>
+            <label class="form-label">Nivel Educativo:</label>
+            <select id="pFormEducation">
+              <option value="Primaria">Primaria</option>
+              <option value="Secundaria" selected>Secundaria</option>
+              <option value="Técnico / Tecnólogo">Técnico / Tecnólogo</option>
+              <option value="Universitario">Universitario</option>
+              <option value="Especialización / Maestría / Doctorado">Especialización / Maestría / Doctorado</option>
+              <option value="Ninguno">Ninguno</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="form-label">Lugar de Residencia:</label>
+            <input type="text" id="pFormResidence" placeholder="Ciudad, Municipio o Dirección">
+          </div>
+          <div>
+            <label class="form-label">Teléfono / Contacto:</label>
+            <input type="text" id="pFormPhone" placeholder="Ej: +57 300 000 0000">
+          </div>
+
+          <div style="grid-column: span 2;">
+            <label class="form-label">Persona Responsable o Contacto de Emergencia:</label>
+            <input type="text" id="pFormEmergency" placeholder="Nombre completo, parentesco y número telefónico de emergencia">
+          </div>
+        </div>
+
+        <!-- SECTION 2: Consultation Parameters -->
+        <h3 style="color: var(--sage); font-size: 14px; font-weight: 700; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 4px;">
+          2. Parámetros de la Consulta Médica
+        </h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <label class="form-label">Fecha y Hora de Consulta:</label>
+            <input type="datetime-local" id="pFormConsultationDate">
+          </div>
+          <div>
+            <label class="form-label">Tipo de Consulta:</label>
+            <select id="pFormConsultationType">
+              <option value="Primera vez">Primera vez</option>
+              <option value="Seguimiento">Seguimiento</option>
+              <option value="Urgencias">Urgencias</option>
+              <option value="Control Periódico">Control Periódico</option>
+              <option value="Evaluación Multimodal">Evaluación Multimodal</option>
+            </select>
+          </div>
+
+          <div style="grid-column: span 2;">
+            <label class="form-label">Motivo de Consulta y Antecedentes Preliminares:</label>
+            <textarea id="pFormReason" placeholder="Describa el motivo de consulta, síntomas expresados o antecedentes clínicos de interés..." style="min-height: 70px;"></textarea>
+          </div>
+
+          <div style="grid-column: span 2;">
+            <label class="form-label">Psiquiatra Asignado:</label>
+            <select id="pFormPsychiatrist"></select>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+          <button type="button" class="btn-secondary" onclick="closeModal('modalPatient')">Cancelar</button>
+          <button type="submit" class="btn-success">Guardar Paciente</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PSYCHIATRIST FORM (PsychiatristDialog) -->
+  <div id="modalPsychiatrist" class="modal-overlay">
+    <div class="modal-container" style="max-width: 600px;">
+      <h2 id="modalPsiTitle" class="header-label" style="font-size: 17px; margin-bottom: 4px;">Datos del Profesional en Psiquiatría</h2>
+      <p class="subheader-label" style="margin-bottom: 16px;">Registro y credenciales médicas del psiquiatra</p>
+
+      <form id="formPsi" onsubmit="event.preventDefault(); savePsychiatristForm();">
+        <input type="hidden" id="psiFormId">
+
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <label class="form-label">Nombre Completo (*):</label>
+            <input type="text" id="psiFormName" placeholder="Ej: Dr. Roberto Méndez" required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label class="form-label">Tipo de Documento:</label>
+              <select id="psiFormDocType">
+                <option value="C.C. (Cédula de Ciudadanía)">C.C. (Cédula de Ciudadanía)</option>
+                <option value="C.E. (Cédula de Extranjería)">C.E. (Cédula de Extranjería)</option>
+                <option value="Pasaporte">Pasaporte</option>
+                <option value="PPT (Permiso por Protección Temporal)">PPT</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Documento de Identidad (*):</label>
+              <input type="text" id="psiFormDoc" placeholder="Ej: 1098765432" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label class="form-label">Especialidad:</label>
+              <input type="text" id="psiFormSpecialty" placeholder="Ej: Psiquiatría Clínica">
+            </div>
+            <div>
+              <label class="form-label">Registro Médico / Tarjeta:</label>
+              <input type="text" id="psiFormLicense" placeholder="Ej: RM-123456">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label class="form-label">Correo Electrónico (*):</label>
+              <input type="text" id="psiFormEmail" placeholder="correo@clinica.com" required>
+            </div>
+            <div>
+              <label class="form-label">Teléfono:</label>
+              <input type="text" id="psiFormPhone" placeholder="+57 300 000 0000">
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label">Contraseña de Acceso:</label>
+            <input type="password" id="psiFormPassword" placeholder="Contraseña inicial (por defecto 123456)">
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+            <input type="checkbox" id="psiFormRequireChange" checked style="width: auto;">
+            <label for="psiFormRequireChange" style="font-size: 12px; color: var(--text-sec); cursor: pointer;">
+              Solicitar al psiquiatra crear nueva contraseña en su próximo inicio de sesión
+            </label>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+          <button type="button" class="btn-secondary" onclick="closeModal('modalPsychiatrist')">Cancelar</button>
+          <button type="submit" class="btn-success">Guardar Psiquiatra</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: LONGITUDINAL EVOLUTION CHARTS (EvolutionChartWidget) -->
+  <div id="modalEvolution" class="modal-overlay">
+    <div class="modal-container" style="max-width: 880px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div>
+          <h2 class="header-label" style="font-size: 17px;">Expediente Clínico & Evolución Longitudinal</h2>
+          <p id="evoPatientSubtitle" class="subheader-label">Cargando trayectoria clínica...</p>
+        </div>
+        <button class="btn-secondary" onclick="closeModal('modalEvolution')">✕ Cerrar</button>
+      </div>
+
+      <!-- 4 KPI Delta Cards -->
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px;">
+        <div class="kpi-card" style="padding: 10px; border-top: 3px solid #EF4444;">
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-sec);">Evolución Depresión</span>
+          <span id="evoDeltaDep" style="font-size: 18px; font-weight: 700; color: var(--text-main);">--%</span>
+          <span id="evoDeltaDepBadge" style="font-size: 10px; color: var(--text-sec);">--</span>
+        </div>
+
+        <div class="kpi-card" style="padding: 10px; border-top: 3px solid #6366F1;">
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-sec);">Evolución Ansiedad</span>
+          <span id="evoDeltaAnx" style="font-size: 18px; font-weight: 700; color: var(--text-main);">--%</span>
+          <span id="evoDeltaAnxBadge" style="font-size: 10px; color: var(--text-sec);">--</span>
+        </div>
+
+        <div class="kpi-card" style="padding: 10px; border-top: 3px solid #8C7AB3;">
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-sec);">Afecto Plano / React.</span>
+          <span id="evoDeltaFlat" style="font-size: 18px; font-weight: 700; color: var(--text-main);">--%</span>
+          <span id="evoDeltaFlatBadge" style="font-size: 10px; color: var(--text-sec);">--</span>
+        </div>
+
+        <div class="kpi-card" style="padding: 10px; border-top: 3px solid #3B82F6;">
+          <span style="font-size: 11px; font-weight: 700; color: var(--text-sec);">Velocidad de Habla</span>
+          <span id="evoDeltaRate" style="font-size: 18px; font-weight: 700; color: var(--text-main);">-- ppm</span>
+          <span id="evoDeltaRateBadge" style="font-size: 10px; color: var(--text-sec);">--</span>
+        </div>
+      </div>
+
+      <!-- Trend Summary Banner -->
+      <div id="evoTrendBanner" style="background-color: var(--surface-sec); border: 1px solid var(--border); border-radius: 6px; padding: 8px 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--text-main); margin-bottom: 14px;">
+        Analizando trayectoria clínica longitudinal...
+      </div>
+
+      <!-- Filter combo for charts -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <span style="font-weight: 700; font-size: 12px;">Métrica Longitudinal a Visualizar:</span>
+        <select id="cmbEvoMetric" onchange="renderEvolutionChart()" style="max-width: 280px;">
+          <option value="diagnostic">Probabilidades Diagnósticas (%)</option>
+          <option value="acoustic">Biomarcadores Acústicos (F0, Pausas)</option>
+          <option value="facial">Expresiones Faciales (%)</option>
+        </select>
+      </div>
+
+      <!-- Chart Canvas -->
+      <div style="background-color: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 14px; min-height: 260px;">
+        <canvas id="canvasEvolution" style="max-height: 260px;"></canvas>
+      </div>
+
+      <!-- History Table -->
+      <div class="table-container" style="max-height: 180px; overflow-y: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Consulta</th>
+              <th>Depresión</th>
+              <th>Ansiedad</th>
+              <th>Afecto Plano</th>
+              <th>Habla</th>
+              <th>Reporte</th>
+            </tr>
+          </thead>
+          <tbody id="tblEvoHistory"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ASSIGN PATIENT (AssignPatientDialog) -->
+  <div id="modalAssign" class="modal-overlay">
+    <div class="modal-container" style="max-width: 500px;">
+      <h2 class="header-label" style="font-size: 17px; margin-bottom: 4px;">Asignación de Paciente a Profesional Médico</h2>
+      <p class="subheader-label" style="margin-bottom: 14px;">Gestión exclusiva de SuperAdmin. El psiquiatra asignado podrá ver al paciente y realizar consultas.</p>
+
+      <div id="assignPatientCard" style="background-color: var(--surface-sec); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 14px; font-size: 13px; line-height: 1.5;"></div>
+
+      <div style="margin-bottom: 16px;">
+        <label class="form-label">Seleccionar Nuevo Psiquiatra Asignado:</label>
+        <select id="assignSelectPsychiatrist"></select>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="btn-secondary" onclick="closeModal('modalAssign')">Cancelar</button>
+        <button type="button" class="btn-success" onclick="saveAssignment()">Confirmar Asignación</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: USER PROFILE & CREDENTIALS (ProfileDialog) -->
+  <div id="modalProfile" class="modal-overlay">
+    <div class="modal-container" style="max-width: 640px; max-height: 90vh; display: flex; flex-direction: column;">
+      <!-- Header -->
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+        <div>
+          <h2 class="header-label" style="font-size: 18px; margin-bottom: 2px;">👤 Mi Perfil Profesional • Datos y Credenciales</h2>
+          <p class="subheader-label" style="font-size: 11px;">Gestione su información de contacto, identificación y credenciales de acceso institucional.</p>
+        </div>
+        <button type="button" class="btn-secondary" onclick="closeModal('modalProfile')" style="padding: 4px 8px; font-size: 14px;">✕</button>
+      </div>
+
+      <!-- Scrollable Form Body -->
+      <div style="overflow-y: auto; padding-right: 6px; display: flex; flex-direction: column; gap: 14px;">
+        <!-- Role & Permissions Banner -->
+        <div id="profileRoleBanner" style="padding: 10px 14px; border-radius: 8px; font-size: 12px; line-height: 1.5; border: 1px solid var(--border); background-color: var(--surface-sec);"></div>
+
+        <!-- Section 1: Personal Data & ID -->
+        <div class="card-frame" style="padding: 14px;">
+          <h4 style="font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 12px;">1. Datos Personales e Identificación</h4>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div style="grid-column: span 2;">
+              <label class="form-label">Nombre Completo: <span id="lockProfileName" style="display:none; font-size:11px; color:var(--text-sec);">🔒 (Solo Administrador)</span></label>
+              <input type="text" id="txtProfileName" placeholder="Nombre y Apellidos completos">
+            </div>
+
+            <div>
+              <label class="form-label">Tipo de Documento: <span id="lockProfileDocType" style="display:none; font-size:11px; color:var(--text-sec);">🔒</span></label>
+              <select id="cmbProfileDocType">
+                <option value="C.C. (Cédula de Ciudadanía)">C.C. (Cédula de Ciudadanía)</option>
+                <option value="C.E. (Cédula de Extranjería)">C.E. (Cédula de Extranjería)</option>
+                <option value="Pasaporte">Pasaporte</option>
+                <option value="PPT (Permiso por Protección Temporal)">PPT (Permiso por Protección Temporal)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label">Número de Documento: <span id="lockProfileDocId" style="display:none; font-size:11px; color:var(--text-sec);">🔒</span></label>
+              <input type="text" id="txtProfileDocId" placeholder="Ej: 1098765432">
+            </div>
+
+            <div>
+              <label class="form-label">Correo Electrónico (Habilitado): <span style="color:var(--sage); font-weight:700;">✓</span></label>
+              <input type="email" id="txtProfileEmail" placeholder="usuario@clinica.com">
+            </div>
+
+            <div>
+              <label class="form-label">Teléfono de Contacto (Habilitado): <span style="color:var(--sage); font-weight:700;">✓</span></label>
+              <input type="text" id="txtProfilePhone" placeholder="Ej: +57 300 1234567">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Specialty & License -->
+        <div class="card-frame" style="padding: 14px;">
+          <h4 style="font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 12px;">2. Especialidad y Registro Médico</h4>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label class="form-label">Especialidad Médica: <span id="lockProfileSpecialty" style="display:none; font-size:11px; color:var(--text-sec);">🔒</span></label>
+              <input type="text" id="txtProfileSpecialty" placeholder="Ej: Psiquiatría General">
+            </div>
+
+            <div>
+              <label class="form-label">Registro / Tarjeta Médica: <span id="lockProfileLicense" style="display:none; font-size:11px; color:var(--text-sec);">🔒</span></label>
+              <input type="text" id="txtProfileLicense" placeholder="Ej: MP-987654-COL">
+            </div>
+
+            <div style="grid-column: span 2; display: flex; align-items: center; justify-content: space-between; background-color: var(--surface-sec); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; margin-top: 4px;">
+              <span style="font-size: 12px; color: var(--text-sec);">Rol Asignado en el Sistema:</span>
+              <span id="lblProfileRoleBadge" style="font-size: 12px; font-weight: 700; color: var(--lavender);"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Password Update -->
+        <div class="card-frame" style="padding: 14px; border-left: 3px solid var(--lavender);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="font-size: 13px; font-weight: 700; color: var(--text-main);">🔑 Seguridad y Modificación de Contraseña</h4>
+            <span style="font-size: 11px; color: var(--text-sec); font-style: italic;">Opcional si no desea cambiarla</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-sec); margin-bottom: 12px; line-height: 1.4;">
+            Para cambiar su contraseña, ingrese primero su <b>contraseña actual</b> y luego digite dos veces la <b>nueva contraseña</b> para verificar su coincidencia:
+          </p>
+
+          <div style="display: grid; grid-template-columns: 1fr; gap: 8px;">
+            <div>
+              <label class="form-label" style="font-size: 11px;">1. Contraseña Actual:</label>
+              <input type="password" id="txtProfileCurrentPassword" placeholder="Ingrese su contraseña actual">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div>
+                <label class="form-label" style="font-size: 11px;">2. Nueva Contraseña:</label>
+                <input type="password" id="txtProfileNewPassword" placeholder="Mínimo 6 caracteres">
+              </div>
+
+              <div>
+                <label class="form-label" style="font-size: 11px;">3. Confirmar Nueva Contraseña:</label>
+                <input type="password" id="txtProfileConfirmPassword" placeholder="Repita la nueva contraseña exactamente">
+              </div>
+            </div>
+          </div>
+
+          <div id="profileFeedback" style="font-size: 12px; min-height: 20px; font-weight: 600; margin-top: 8px; text-align: center;"></div>
+        </div>
+      </div>
+
+      <!-- Hidden compatibility container for legacy cached scripts -->
+      <div id="profileDetails" style="display: none;"></div>
+
+      <!-- Footer Buttons -->
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px;">
+        <button type="button" class="btn-secondary" onclick="closeModal('modalProfile')">Cerrar</button>
+        <button type="button" class="btn-primary" id="btnSaveProfile" onclick="saveUserProfile()" style="font-weight: 700; padding: 8px 18px;">
+          💾 Guardar Cambios de Perfil
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Web Logic Script with Cache Busting -->
+  <script src="/static/js/app.js?v=2.2.0"></script>
+</body>
+</html>
